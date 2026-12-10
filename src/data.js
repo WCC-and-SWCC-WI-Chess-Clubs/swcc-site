@@ -114,7 +114,7 @@ export const ALL_CHAMPIONS = [
 export const TOURNAMENTS = {
   '2026': [
     { name: 'Dracula Fangs A Queen', url: 'https://ratings.uschess.org/event/202611120253' },
-    { name: 'Hales Corners Challenge Xxxix', url: 'https://ratings.uschess.org/event/202610030653' },
+    { name: 'Hales Corners Challenge XXXIX', url: 'https://ratings.uschess.org/event/202610030653' },
     { name: 'Godzilla Stomps A Rook', url: 'https://ratings.uschess.org/event/202610010143' },
     { name: 'SWCC Cyclops Eye-Opening Action Swiss', url: 'https://ratings.uschess.org/event/202609030263' },
     { name: 'Joe Crothers Memorial Club Championship', url: 'https://ratings.uschess.org/event/202608270163' },
