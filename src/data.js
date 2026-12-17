@@ -47,24 +47,17 @@ export const NAV_LINKS = [
 // below.
 export const SCHEDULE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQg_nfLhNCQwyll9XkpaOyztHiO9aB9p2KV7wRuFpLQpk53JXL0che4fdVX10fWx2UmfOpn2_Jl-crK/pub?gid=1318887916&single=true&output=csv';
 
-export const HC_CHALLENGE = {
-  name: 'Hales Corners Challenge XXXIX',
-  shortName: 'HC Challenge XXXIX',
-  date: 'October 03, 2026 (Saturday)',
+// Hales Corners Challenge details are maintained in a Google Sheet, published
+// to the web as CSV and fetched at runtime (see useHcChallenge.js). Expected
+// columns: Title, Date, Sections, SectionsSub, TimeControl, Rounds, RoundsSub,
+// EntryFee, EntryFeeSub, SiteRegistration, Location, FlyerURL, RegisterURL,
+// ContactEmail. Only the first data row is used.
+export const HC_CHALLENGE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSKQXO_S7XccCWVuzAcTprv2io1dZEDDlgQSJQyCe2LItJDrpHgTL_0RYyrUvxnpUujqfB161kzhgOu/pub?gid=1203124239&single=true&output=csv';
+
+// Static bits of the HC Challenge section that aren't in the sheet.
+export const HC_CHALLENGE_STATIC = {
   tagline: 'A Wisconsin Tour event',
-  sections: 'Two Sections — Open & Reserve (Under 1601)',
-  capacity: 'Total capacity limited to 104 — Register Today!',
   format: 'Four round Swiss System · Four games in one day · USCF rated',
-  timeControl: 'G/60; d5 (Game in 60 Minutes; 5 second delay)',
-  rounds: '10:00 am · 1:00 pm · 3:30 pm · 6:00 pm',
-  roundsNote: 'Accelerated pairings may be used.',
-  entryFee: '$50 — Open · $40 — Reserve',
-  entryFeeNote: 'Both $10 more after September 26, 2026. Comp entry for USCF 2200+; entry fee subtracted from any prizes won; must register by September 03, 2026.',
-  siteReg: '8:30 am – 9:30 am',
-  flyer: '/downloads/HC_Challenge_39.pdf',
-  register: 'https://www.kingregistration.com/event/HCC39',
-  location: 'Country Inn & Suites · 1250 S. Moorland Rd · Brookfield, WI 53005',
-  contact: 'chris.wainscott13@outlook.com',
 };
 
 export const CURRENT_CHAMPION = {

@@ -5,14 +5,14 @@ import { useEffect, useState } from 'react';
 // asks for it (e.g. remounting HomePage on nav doesn't re-hit the network).
 const cache = new Map(); // csvUrl -> Promise<rows>
 
-function fetchAndParse(csvUrl) {
+function fetchAndParse(csvUrl, transform) {
   if (!cache.has(csvUrl)) {
     const promise = fetch(csvUrl)
       .then((res) => {
         if (!res.ok) throw new Error(`Schedule fetch failed: ${res.status}`);
         return res.text();
       })
-      .then(parseScheduleCSV)
+      .then(transform)
       .catch((err) => {
         cache.delete(csvUrl); // don't poison the cache — allow a retry on next mount
         throw err;
@@ -23,32 +23,43 @@ function fetchAndParse(csvUrl) {
 }
 
 /**
+ * Generic hook: fetches a published-to-web Google Sheets CSV and runs
+ * `transform(text)` on it. Returns { data, error } — data is null until
+ * loaded, error is null unless the fetch/transform failed. Results are
+ * cached per URL, so each URL should always be used with the same transform.
+ */
+export function useCsv(csvUrl, transform) {
+  const [state, setState] = useState({ data: null, error: null });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchAndParse(csvUrl, transform)
+      .then((data) => {
+        if (!cancelled) setState({ data, error: null });
+      })
+      .catch((error) => {
+        if (!cancelled) setState({ data: null, error });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [csvUrl, transform]);
+
+  return state;
+}
+
+/**
  * Loads and parses a schedule CSV published from Google Sheets.
  * Returns { rows, error } — rows is null until loaded, error is null unless
  * the fetch/parse failed.
  */
 export function useSchedule(csvUrl) {
-  const [state, setState] = useState({ rows: null, error: null });
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchAndParse(csvUrl)
-      .then((rows) => {
-        if (!cancelled) setState({ rows, error: null });
-      })
-      .catch((error) => {
-        if (!cancelled) setState({ rows: null, error });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [csvUrl]);
-
-  return state;
+  const { data, error } = useCsv(csvUrl, parseScheduleCSV);
+  return { rows: data, error };
 }
 
 /** Minimal RFC4180 CSV parser — handles quoted fields with embedded commas/quotes/newlines. */
-function parseCSV(text) {
+export function parseCSV(text) {
   const rows = [];
   let row = [];
   let field = '';
@@ -105,7 +116,7 @@ function formatDate(d) {
  * parsed as UTC midnight per spec, which can shift a day off in local time
  * depending on the browser's timezone.
  */
-function parseDateLoose(str) {
+export function parseDateLoose(str) {
   const s = str.trim();
 
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);

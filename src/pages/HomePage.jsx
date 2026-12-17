@@ -1,10 +1,31 @@
 // src/swcc/pages/HomePage.jsx — Southwest Chess Club home page
-import { SCHEDULE_CSV_URL, HC_CHALLENGE, CURRENT_CHAMPION, BLOG_URL, USCF_URL } from '../data.js';
+import {
+  SCHEDULE_CSV_URL, HC_CHALLENGE_CSV_URL, HC_CHALLENGE_STATIC,
+  CURRENT_CHAMPION, BLOG_URL, USCF_URL,
+} from '../data.js';
 import ColorSchemePicker from '../ColorSchemePicker.jsx';
 import { useSchedule } from '../useSchedule.js';
+import { useHcChallenge } from '../useHcChallenge.js';
+
+const subStyle = { fontSize: '0.78rem', opacity: 0.7, whiteSpace: 'pre-line' };
+
+/** Main value plus optional smaller sub-line (sheet cells may contain line breaks). */
+function MainSub({ main, sub }) {
+  return (
+    <>
+      <span style={{ whiteSpace: 'pre-line' }}>{main}</span>
+      {sub && (<><br /><span style={subStyle}>{sub}</span></>)}
+    </>
+  );
+}
+
+function registerLabel(url) {
+  return /kingregistration\.com/i.test(url) ? 'King Registration ↗' : 'Register online ↗';
+}
 
 export default function HomePage({ onNavigate, theme, onThemeChange }) {
   const { rows: schedule, error: scheduleError } = useSchedule(SCHEDULE_CSV_URL);
+  const { hcc, error: hccError } = useHcChallenge(HC_CHALLENGE_CSV_URL);
 
   return (
     <div className="swcc-page-shell">
@@ -64,7 +85,7 @@ export default function HomePage({ onNavigate, theme, onThemeChange }) {
             onClick={() => onNavigate('tournament')}
             className="swcc-btn-primary"
           >
-            {HC_CHALLENGE.shortName} →
+            {hcc?.shortName || 'HC Challenge'} →
           </button>
           <a href={BLOG_URL} target="_blank" rel="noreferrer" className="swcc-btn-outline-light">
             Club Blog ↗
@@ -148,94 +169,119 @@ export default function HomePage({ onNavigate, theme, onThemeChange }) {
         </p>
       </section>
 
-      {/* ── Hales Corners Challenge ── */}
+      {/* ── Hales Corners Challenge ── (details from Google Sheet, see useHcChallenge.js) */}
       <section className="swcc-tournament-section" id="tournament">
         <p className="swcc-section-label">Weekend Tournament</p>
-        <h2 className="swcc-section-title">{HC_CHALLENGE.name}</h2>
+        <h2 className="swcc-section-title">{hcc?.name || 'Hales Corners Challenge'}</h2>
+
+        {hccError ? (
+          <p style={{ color: 'rgba(245,240,192,0.6)', fontStyle: 'italic' }}>
+            Couldn't load tournament details right now — check{' '}
+            <a href={BLOG_URL} target="_blank" rel="noreferrer">our blog</a>{' '}
+            for the latest, or try refreshing.
+          </p>
+        ) : !hcc ? (
+          <p style={{ color: 'rgba(245,240,192,0.6)' }}>Loading tournament details…</p>
+        ) : (
+        <>
         <p style={{
           color: 'rgba(245,240,192,0.6)', fontSize: '0.9rem',
           marginBottom: '2rem',
         }}>
-          {HC_CHALLENGE.date} · {HC_CHALLENGE.tagline}
+          {[hcc.date, HC_CHALLENGE_STATIC.tagline].filter(Boolean).join(' · ')}
         </p>
 
         <div className="swcc-tourn-card">
           <table className="swcc-tourn-table">
             <tbody>
-              <tr>
-                <td>Sections</td>
-                <td>{HC_CHALLENGE.sections}<br />
-                  <span style={{ fontSize: '0.78rem', opacity: 0.7 }}>{HC_CHALLENGE.capacity}</span>
-                </td>
-              </tr>
+              {hcc.sections && (
+                <tr>
+                  <td>Sections</td>
+                  <td><MainSub main={hcc.sections} sub={hcc.sectionsSub} /></td>
+                </tr>
+              )}
               <tr>
                 <td>Format</td>
-                <td>{HC_CHALLENGE.format}</td>
+                <td>{HC_CHALLENGE_STATIC.format}</td>
               </tr>
-              <tr>
-                <td>Time Control</td>
-                <td>{HC_CHALLENGE.timeControl}</td>
-              </tr>
-              <tr>
-                <td>Rounds</td>
-                <td>
-                  {HC_CHALLENGE.rounds}<br />
-                  <span style={{ fontSize: '0.78rem', opacity: 0.7 }}>
-                    {HC_CHALLENGE.roundsNote}
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td>Entry Fee</td>
-                <td>
-                  {HC_CHALLENGE.entryFee}<br />
-                  <span style={{ fontSize: '0.78rem', opacity: 0.7 }}>
-                    {HC_CHALLENGE.entryFeeNote}
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td>Site Reg.</td>
-                <td>{HC_CHALLENGE.siteReg}</td>
-              </tr>
-              <tr>
-                <td>Location</td>
-                <td>{HC_CHALLENGE.location}</td>
-              </tr>
-              <tr>
-                <td>Flyer</td>
-                <td>
-                  <a href={HC_CHALLENGE.flyer} target="_blank" rel="noreferrer">
-                    {HC_CHALLENGE.shortName} (PDF) ↓
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <td>Register</td>
-                <td>
-                  <a href={HC_CHALLENGE.register} target="_blank" rel="noreferrer">
-                    King Registration ↗
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <td>Contact</td>
-                <td>
-                  <a href={`mailto:${HC_CHALLENGE.contact}`}>{HC_CHALLENGE.contact}</a>
-                </td>
-              </tr>
+              {hcc.timeControl && (
+                <tr>
+                  <td>Time Control</td>
+                  <td style={{ whiteSpace: 'pre-line' }}>{hcc.timeControl}</td>
+                </tr>
+              )}
+              {hcc.rounds && (
+                <tr>
+                  <td>Rounds</td>
+                  <td><MainSub main={hcc.rounds} sub={hcc.roundsSub} /></td>
+                </tr>
+              )}
+              {hcc.entryFee && (
+                <tr>
+                  <td>Entry Fee</td>
+                  <td><MainSub main={hcc.entryFee} sub={hcc.entryFeeSub} /></td>
+                </tr>
+              )}
+              {hcc.siteReg && (
+                <tr>
+                  <td>Site Reg.</td>
+                  <td style={{ whiteSpace: 'pre-line' }}>{hcc.siteReg}</td>
+                </tr>
+              )}
+              {hcc.location && (
+                <tr>
+                  <td>Location</td>
+                  <td style={{ whiteSpace: 'pre-line' }}>{hcc.location}</td>
+                </tr>
+              )}
+              {hcc.flyer && (
+                <tr>
+                  <td>Flyer</td>
+                  <td>
+                    <a href={hcc.flyer} target="_blank" rel="noreferrer">
+                      {hcc.shortName || 'Tournament flyer'} (PDF) ↓
+                    </a>
+                  </td>
+                </tr>
+              )}
+              {hcc.register && (
+                <tr>
+                  <td>Register</td>
+                  <td>
+                    <a href={hcc.register} target="_blank" rel="noreferrer">
+                      {registerLabel(hcc.register)}
+                    </a>
+                  </td>
+                </tr>
+              )}
+              {hcc.contact && (
+                <tr>
+                  <td>Contact</td>
+                  <td>
+                    <a href={`mailto:${hcc.contact}`}>{hcc.contact}</a>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
 
-        <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-          <a href={HC_CHALLENGE.register} target="_blank" rel="noreferrer" className="swcc-btn-primary">
-            Register Now →
-          </a>
-          <a href={HC_CHALLENGE.flyer} target="_blank" rel="noreferrer" className="swcc-btn-outline-light">
-            Download Flyer ↓
-          </a>
-        </div>
+        {(hcc.register || hcc.flyer) && (
+          <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            {hcc.register && (
+              <a href={hcc.register} target="_blank" rel="noreferrer" className="swcc-btn-primary">
+                Register Now →
+              </a>
+            )}
+            {hcc.flyer && (
+              <a href={hcc.flyer} target="_blank" rel="noreferrer" className="swcc-btn-outline-light">
+                Download Flyer ↓
+              </a>
+            )}
+          </div>
+        )}
+        </>
+        )}
       </section>
 
       {/* ── About / Links strip ── */}
